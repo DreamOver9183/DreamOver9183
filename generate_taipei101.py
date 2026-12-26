@@ -1,91 +1,104 @@
-"""Generate a 40-frame pure-CSS ASCII SVG animation of Taipei 101 New Year 2027 fireworks."""
+"""Generate a rich 50-frame pure-CSS ASCII SVG animation of Taipei 101 New Year 2027 fireworks."""
 
 from __future__ import annotations
 
 import html
-import math
 import random
 from pathlib import Path
 
-W = 84
-H = 32
-CX = 42
-NUM_FRAMES = 40
+W = 96
+H = 38
+CX = 48
+NUM_FRAMES = 50
 FRAME_DUR = 0.20
-TOTAL_DUR = NUM_FRAMES * FRAME_DUR  # 8.0s
+TOTAL_DUR = NUM_FRAMES * FRAME_DUR  # 10.0s
 
 FONT_SIZE = 13
-TEXT_X = 26
+TEXT_X = 34
 TEXT_Y0 = 54.0
-LINE_H = 15.5
+LINE_H = 15.6
 
-SVG_W = 720
-SVG_H = 560
+SVG_W = 820
+SVG_H = 650
 
-# CSS color classes (pure dark-sky terminal palette, high contrast on #070b14-#10192d)
+# Short 1-2 char CSS class names to keep 50-frame SVG compact
 PALETTE = {
-    "tw": "#6e9bd1",    # tower steel blue
-    "tw_hi": "#9ecbff", # tower bright edges
-    "win": "#7dd3fc",   # lit cyan windows
-    "win_g": "#fde047", # lit gold / firing segment windows
-    "win_w": "#ffffff", # white-hot flash
-    "sky": "#484f58",   # dim skyline
-    "sky_w": "#30363d", # darker skyline fill
-    "star": "#cbd5e1",  # soft white star
-    "star_d": "#64748b",# dim star
-    "gold": "#fde047",  # primary gold
-    "gold_d": "#ca8a04",# dim gold ember
-    "crim": "#fb7185",  # crimson / rose
-    "crim_d": "#be123c",# dim crimson
-    "cyan": "#22d3ee",  # bright cyan
-    "cyan_d": "#0e7490",# dim cyan
-    "mag": "#e879f9",   # magenta
-    "mag_d": "#a21caf", # dim magenta
-    "emr": "#4ade80",   # emerald
-    "emr_d": "#15803d", # dim emerald
-    "org": "#fb923c",   # coral-orange
-    "org_d": "#c2410c", # dim orange
-    "wht": "#f8fafc",   # crisp white flash/text
-    "grd": "#475569",   # horizon line
-    "ftr": "#8b949e",   # footer text
-    "ftr_a": "#fde047", # footer accent
+    "t": "#6e9bd1",   # tower steel blue
+    "th": "#9ecbff",  # tower bright highlight edge
+    "w": "#67e8f9",   # tower cyan window
+    "wg": "#fde047",  # tower gold / firing glow
+    "ww": "#ffffff",  # white-hot flash
+    "g": "#fde047",   # bright gold
+    "gd": "#ca8a04",  # dim gold ember
+    "r": "#fb7185",   # crimson / rose
+    "rd": "#be123c",  # dim crimson
+    "c": "#22d3ee",   # bright cyan
+    "cd": "#0e7490",  # dim cyan
+    "m": "#e879f9",   # magenta
+    "md": "#a21caf",  # dim magenta
+    "e": "#4ade80",   # emerald
+    "ed": "#15803d",  # dim emerald
+    "o": "#fb923c",   # coral-orange
+    "od": "#c2410c",  # dim orange
+    "p": "#a78bfa",   # violet / royal purple
+    "pd": "#6d28d9",  # dim violet
+    "s": "#e2e8f0",   # bright star
+    "sd": "#64748b",  # dim star
+    "k": "#3b4758",   # skyline outline
+    "kw": "#fbbf24",  # warm skyline lit window
+    "kl": "#38bdf8",  # cool skyline lit window
+    "f": "#8b949e",   # footer text
+    "fa": "#fde047",  # footer accent
+    "h": "#475569",   # horizon line
 }
 
-# 8 bamboo segments (1 = bottom at rows 25-26, 8 = top at rows 11-12)
+# 8 bamboo segments (1 = bottom at rows 29-30, 8 = top at rows 15-16)
 SEG_COLORS = [
-    ("gold", "org", "gold_d"),   # Seg 1: Gold
-    ("crim", "wht", "crim_d"),   # Seg 2: Crimson
-    ("cyan", "wht", "cyan_d"),   # Seg 3: Cyan
-    ("gold", "win_g", "gold_d"), # Seg 4: Warm Gold
-    ("mag", "cyan", "mag_d"),    # Seg 5: Magenta
-    ("emr", "gold", "emr_d"),    # Seg 6: Emerald
-    ("org", "gold", "org_d"),    # Seg 7: Coral-Orange
-    ("gold", "wht", "gold_d"),   # Seg 8: Royal Gold
+    ("g", "o", "gd"),    # Seg 1: Gold
+    ("r", "ww", "rd"),   # Seg 2: Crimson
+    ("c", "ww", "cd"),   # Seg 3: Cyan
+    ("g", "wg", "gd"),   # Seg 4: Warm Gold
+    ("m", "c", "md"),    # Seg 5: Magenta
+    ("e", "g", "ed"),    # Seg 6: Emerald
+    ("o", "g", "od"),    # Seg 7: Coral-Orange
+    ("p", "ww", "pd"),   # Seg 8: Royal Violet
 ]
 
 SPIRE_LINES = [
-    (6, "|"),
-    (7, "/|\\"),
-    (8, "/|#|\x5c"),
-    (9, "_|===|_"),
-    (10, "|::|::|"),
+    (10, "|"),
+    (11, "/|\\"),
+    (12, "/|#|\x5c"),
+    (13, "_|===|_"),
+    (14, "|::#::|"),
 ]
 
 BASE_LINES = [
-    (27, "/[==|||==]\\"),
-    (28, "/[===|||===]\\"),
-    (29, "/[====|||====]\\"),
+    (31, "/[==:[|]:==]\\"),
+    (32, "/[===:[|]:===]\\"),
+    (33, "/[====:[|]:====]\\"),
+    (34, "/[=====:[|]:=====]\\"),
+]
+
+COUNTDOWN_ART = {
+    3: ["===.", " ==|", "==='"],
+    2: ["===.", ".=='", "|==="],
+    1: [" /| ", "  | ", " _|_"],
+    0: [".==.  |", "|  |  |", "'=='  *"],
+}
+
+MOON_ART = [
+    (2, 5, " .-'"),
+    (3, 5, "(   "),
+    (4, 5, " '-."),
 ]
 
 
 def new_grid() -> tuple[list[list[str]], list[list[str]]]:
-    chars = [[" "] * W for _ in range(H)]
-    cols = [[""] * W for _ in range(H)]
-    return chars, cols
+    return [[" "] * W for _ in range(H)], [[""] * W for _ in range(H)]
 
 
 def put(chars: list[list[str]], cols: list[list[str]], r: int, c: int, ch: str, cls: str) -> None:
-    if 0 <= r < H - 2 and 0 <= c < W:
+    if 0 <= r < H - 3 and 0 <= c < W:
         chars[r][c] = ch
         cols[r][c] = cls
 
@@ -99,46 +112,17 @@ def put_raw(chars: list[list[str]], cols: list[list[str]], r: int, c: int, text:
                 cols[r][cc] = cls
 
 
-def put_centered(
-    chars: list[list[str]],
-    cols: list[list[str]],
-    r: int,
-    text: str,
-    cls: str,
-    allow_footer: bool = False,
-) -> None:
+def put_centered(chars: list[list[str]], cols: list[list[str]], r: int, text: str, cls: str) -> None:
     start = CX - len(text) // 2
-    if allow_footer:
-        put_raw(chars, cols, r, start, text, cls)
-    else:
+    for i, ch in enumerate(text):
+        put(chars, cols, r, start + i, ch, cls)
+
+
+def draw_moon(chars: list[list[str]], cols: list[list[str]]) -> None:
+    for r, c0, text in MOON_ART:
         for i, ch in enumerate(text):
-            put(chars, cols, r, start + i, ch, cls)
-
-
-def draw_skyline(chars: list[list[str]], cols: list[list[str]]) -> None:
-    left_buildings = [
-        (2, 5, 27),
-        (5, 8, 25),
-        (8, 12, 26),
-        (12, 16, 28),
-    ]
-    right_buildings = [
-        (68, 72, 27),
-        (72, 76, 24),
-        (76, 79, 26),
-        (79, 82, 28),
-    ]
-    for c0, c1, top_r in left_buildings + right_buildings:
-        for r in range(top_r, 30):
-            for c in range(c0, c1):
-                if r == top_r:
-                    put(chars, cols, r, c, "_", "sky")
-                elif c == c0 or c == c1 - 1:
-                    put(chars, cols, r, c, "|", "sky")
-                elif (r + c) % 2 == 0 and r > top_r:
-                    put(chars, cols, r, c, ".", "sky_w")
-                else:
-                    put(chars, cols, r, c, " ", "sky_w")
+            if ch != " ":
+                put(chars, cols, r, c0 + i, ch, "g")
 
 
 def draw_stars(
@@ -148,78 +132,149 @@ def draw_stars(
     stars: list[tuple[int, int, int, str]],
 ) -> None:
     for r, c, phase, ch in stars:
-        t = (frame + phase) % 10
+        t = (frame + phase) % 12
         if t == 0:
-            put(chars, cols, r, c, "*" if ch == "+" else "+", "star")
-        elif t in (1, 2, 3, 4, 5):
-            put(chars, cols, r, c, ch, "star_d")
-        elif t in (6, 7):
-            put(chars, cols, r, c, ".", "star_d")
+            put(chars, cols, r, c, "*" if ch == "+" else "+", "s")
+        elif t in (1, 2, 3, 4, 5, 6):
+            put(chars, cols, r, c, ch, "sd")
+        elif t in (7, 8):
+            put(chars, cols, r, c, ".", "sd")
+
+
+def draw_skyline(chars: list[list[str]], cols: list[list[str]], frame: int) -> None:
+    # Left Xinyi district silhouettes
+    left_buildings = [
+        (1, 5, 30),
+        (5, 9, 27),
+        (9, 13, 29),
+        (13, 18, 26),
+        (18, 22, 31),
+    ]
+    # Right silhouettes (skip cols 75..83 which is Nan Shan Plaza)
+    right_buildings = [
+        (84, 89, 28),
+        (89, 94, 30),
+    ]
+    for b_idx, (c0, c1, top_r) in enumerate(left_buildings + right_buildings):
+        for r in range(top_r, 35):
+            for c in range(c0, c1):
+                if r == top_r:
+                    put(chars, cols, r, c, "_", "k")
+                elif c == c0 or c == c1 - 1:
+                    put(chars, cols, r, c, "|", "k")
+                else:
+                    h_val = (r * 31 + c * 17 + b_idx * 13) % 19
+                    if h_val < 5:
+                        blink = (frame + r + c + b_idx) % 11
+                        if blink == 0:
+                            put(chars, cols, r, c, " ", "k")
+                        else:
+                            put(chars, cols, r, c, "." if h_val % 2 == 0 else ":", "kw" if h_val < 3 else "kl")
+                    else:
+                        put(chars, cols, r, c, " ", "k")
+
+    # Taipei Nan Shan Plaza (distinctive slanted-roof tower on right, cols 75..83)
+    # Sloped crown rows 25..28, body rows 29..34
+    for i, r in enumerate(range(25, 29)):
+        left_edge = 79 - i
+        right_edge = 83
+        put(chars, cols, r, left_edge, "/", "k")
+        put(chars, cols, r, right_edge, "|", "k")
+        for c in range(left_edge + 1, right_edge):
+            if (frame + r + c) % 7 < 2:
+                put(chars, cols, r, c, ".", "kl")
+    for r in range(29, 35):
+        put(chars, cols, r, 75, "|", "k")
+        put(chars, cols, r, 83, "|", "k")
+        for c in range(76, 83):
+            h_val = (r * 23 + c * 11) % 13
+            if h_val < 4 and (frame + r * 2 + c) % 9 != 0:
+                put(chars, cols, r, c, ":" if h_val == 0 else ".", "kw" if c % 2 == 0 else "kl")
 
 
 def draw_tower(
     chars: list[list[str]],
     cols: list[list[str]],
-    firing_ages: dict[int, int],
+    frame: int,
+    firing_left: dict[int, int],
+    firing_right: dict[int, int],
     spine_pulse_row: int | None,
     spire_lit: bool,
 ) -> None:
-    # Spire & observatory
+    # Pulsing aviation beacon at spire tip (row 9)
+    if spire_lit:
+        put(chars, cols, 9, CX, "*", "ww")
+    else:
+        beacon_cls = "r" if (frame % 4 in (0, 1)) else "rd"
+        put(chars, cols, 9, CX, "*", beacon_cls)
+
+    # Spire & Observatory (rows 10..14)
     for r, text in SPIRE_LINES:
         c0 = CX - len(text) // 2
         for i, ch in enumerate(text):
             c = c0 + i
             if spire_lit:
-                cls = "win_w" if ch in ("|", "#") else "win_g"
+                cls = "ww" if ch in ("|", "#") else "wg"
             elif spine_pulse_row is not None and abs(r - spine_pulse_row) <= 1 and ch in ("|", "#"):
-                cls = "win_g"
+                cls = "wg"
             elif ch == ":":
-                cls = "win"
+                cls = "w" if (frame + r + c) % 5 != 0 else "wg"
             elif ch == "#":
-                cls = "win_g"
+                cls = "wg"
             else:
-                cls = "tw_hi"
+                cls = "th"
             put(chars, cols, r, c, ch, cls)
 
-    # 8 inverted-trapezoid bamboo segments (1=bottom, 8=top)
+    # 8 bamboo segments (1 = bottom rows 29-30, 8 = top rows 15-16)
     for s in range(1, 9):
-        top_r = 27 - 2 * s
-        bot_r = 28 - 2 * s
-        top_txt = "\\=[::|||::]=/"
-        bot_txt = "\\|::|||::|/"
-        age = firing_ages.get(s)
+        top_r = 31 - 2 * s
+        bot_r = 32 - 2 * s
+        top_txt = "\\==[::|#|::]==/"
+        bot_txt = "\\|:::[|]:::|/"
+        age_l = firing_left.get(s)
+        age_r = firing_right.get(s)
 
         for r, text in ((top_r, top_txt), (bot_r, bot_txt)):
             c0 = CX - len(text) // 2
+            mid = len(text) // 2
             for i, ch in enumerate(text):
                 c = c0 + i
-                is_eave = i in (0, 1, len(text) - 2, len(text) - 1)
-                is_spine = ch == "|" and abs(c - CX) <= 1
-                if age == 0:
-                    cls = "win_w" if is_eave else "win_g"
-                elif age == 1:
-                    cls = "win_g" if (is_eave or ch in (":", "=")) else "tw_hi"
+                side_age = age_l if i < mid else (age_r if i > mid else min(
+                    [a for a in (age_l, age_r) if a is not None], default=None
+                ))
+                is_eave = i in (0, 1, 2, len(text) - 3, len(text) - 2, len(text) - 1)
+                is_spine = ch in ("|", "#") and abs(c - CX) <= 1
+
+                if side_age == 0:
+                    cls = "ww" if is_eave else "wg"
+                elif side_age == 1:
+                    cls = "wg" if (is_eave or ch in (":", "=", "#")) else "th"
                 elif spine_pulse_row is not None and abs(r - spine_pulse_row) <= 1 and is_spine:
-                    cls = "win_g"
+                    cls = "wg"
+                elif ch == "#":
+                    cls = "wg" if (frame + s) % 3 == 0 else "w"
                 elif ch == ":":
-                    cls = "win"
+                    # Subtle twinkling LED facade
+                    cls = "wg" if (frame + s * 3 + c) % 13 == 0 else "w"
                 elif is_spine:
-                    cls = "tw_hi"
+                    cls = "th"
                 else:
-                    cls = "tw"
+                    cls = "t"
                 put(chars, cols, r, c, ch, cls)
 
-    # Flared pedestal base
+    # 4-row flared pedestal base (rows 31..34)
     for r, text in BASE_LINES:
         c0 = CX - len(text) // 2
         for i, ch in enumerate(text):
             c = c0 + i
-            if spine_pulse_row is not None and abs(r - spine_pulse_row) <= 1 and ch == "|":
-                cls = "win_g"
-            elif ch == "=":
-                cls = "win"
+            if spine_pulse_row is not None and abs(r - spine_pulse_row) <= 1 and ch in ("|", "["):
+                cls = "wg"
+            elif ch in ("=", ":"):
+                cls = "w" if (frame + c) % 7 != 0 else "wg"
+            elif ch == "|":
+                cls = "th"
             else:
-                cls = "tw"
+                cls = "t"
             put(chars, cols, r, c, ch, cls)
 
 
@@ -229,107 +284,159 @@ def draw_segment_firework(
     seg: int,
     age: int,
     seed: int,
+    color_override: tuple[str, str, str] | None = None,
     intense: bool = False,
+    side_filter: int | None = None,  # -1 = left only, 1 = right only, None = both
 ) -> None:
-    if age < 0 or age > 4:
+    if age < 0 or age > 5:
         return
     rng = random.Random(seed)
-    top_r = 27 - 2 * seg
-    bot_r = 28 - 2 * seg
-    primary, secondary, dim = SEG_COLORS[seg - 1]
-    left_eave = CX - 7   # col 35
-    right_eave = CX + 7  # col 49
+    top_r = 31 - 2 * seg
+    bot_r = 32 - 2 * seg
+    primary, secondary, dim = color_override if color_override else SEG_COLORS[seg - 1]
+    left_eave = CX - 8   # col 40
+    right_eave = CX + 8  # col 56
+
+    sides = ((-1, left_eave), (1, right_eave))
+    if side_filter is not None:
+        sides = tuple(item for item in sides if item[0] == side_filter)
 
     if age == 0:
-        # Bright muzzle flash right at both eaves
-        for side, start_c in ((-1, left_eave), (1, right_eave)):
+        for side, start_c in sides:
             flash = "<<<*" if side == -1 else "*>>>"
             for i, ch in enumerate(flash):
-                c = start_c - i if side == -1 else start_c + i
-                cls = "win_w" if i == 0 else primary
-                put(chars, cols, top_r, c, ch, cls)
-            put(chars, cols, bot_r, start_c + side, "*" if side == 1 else "*", secondary)
-            put(chars, cols, top_r - 1, start_c + side * 2, "/" if side == 1 else "\\", "win_w")
+                c = start_c + side * i
+                put(chars, cols, top_r, c, ch, "ww" if i == 0 else primary)
+            put(chars, cols, top_r - 1, start_c + side * 1, "/" if side == 1 else "\\", "ww")
+            put(chars, cols, top_r - 1, start_c + side * 3, "*" if side == 1 else "*", primary)
+            put(chars, cols, bot_r, start_c + side * 1, "*" if side == 1 else "*", secondary)
             put(chars, cols, bot_r + 1, start_c + side * 2, "\\" if side == 1 else "/", primary)
 
     elif age == 1:
-        # High-speed outward jets fanning slightly up/down
-        reach = 15 if intense else 13
-        for side, start_c in ((-1, left_eave), (1, right_eave)):
-            for d in range(0, reach):
+        # Fast upward-arcing fan jets
+        reach = 19 if intense else 16
+        for side, start_c in sides:
+            for d in range(reach):
                 c = start_c + side * d
+                arc = -1 if d >= 6 else 0
+                if d >= 13:
+                    arc = -2 if intense else -1
                 if d < 3:
-                    ch, cls = "=", "win_w"
-                elif d < 7:
-                    ch, cls = "-" if d % 2 == 0 else "=", secondary
+                    ch, cls = "=", "ww"
+                elif d < 8:
+                    ch, cls = "=" if d % 2 == 0 else "-", secondary
                 elif d < reach - 2:
                     ch, cls = "~" if d % 2 == 0 else "-", primary
                 else:
-                    ch, cls = "*", "win_w"
-                put(chars, cols, top_r, c, ch, cls)
-                if d >= 2 and d % 2 == 0:
+                    ch, cls = "*", "ww"
+                put(chars, cols, top_r + arc, c, ch, cls)
+                if d >= 3 and d % 2 == 0:
                     up_ch = "/" if side == 1 else "\\"
                     dn_ch = "\\" if side == 1 else "/"
-                    if d <= 9:
-                        put(chars, cols, top_r - 1, c, up_ch if d < 6 else "*", primary)
-                        put(chars, cols, bot_r, c, dn_ch if d < 6 else "+", secondary)
-                    else:
-                        put(chars, cols, top_r - 2 if rng.random() > 0.45 else top_r - 1, c, "*", primary)
-                        put(chars, cols, bot_r + 1, c, "+", dim)
-            # Extra tail sparkles
-            for _ in range(5):
-                d = rng.randint(4, reach + 1)
+                    put(chars, cols, top_r + arc - 1, c, up_ch if d < 9 else "*", primary)
+                    put(chars, cols, bot_r + (0 if d < 10 else 1), c, dn_ch if d < 9 else "+", secondary)
+            for _ in range(7 if intense else 5):
+                d = rng.randint(4, reach + 2)
                 dr = rng.choice([-2, -1, 0, 1])
-                put(chars, cols, top_r + dr, start_c + side * d, rng.choice([".", "*", "+"]), secondary)
+                put(chars, cols, top_r + dr, start_c + side * d, rng.choice(["*", "+", "."]), secondary)
 
     elif age == 2:
-        # Full wide blooming plume
-        max_d = 24 if intense else 21
-        for side, start_c in ((-1, left_eave), (1, right_eave)):
+        # Huge lush fan plume
+        max_d = 30 if intense else 26
+        for side, start_c in sides:
             for d in range(2, max_d):
                 c = start_c + side * d
-                if d < 8:
-                    if rng.random() < 0.7:
-                        put(chars, cols, top_r, c, rng.choice(["~", "-", "."]), dim)
+                if d < 9:
+                    if rng.random() < 0.72:
+                        put(chars, cols, top_r, c, rng.choice(["~", "=", "-", "."]), dim)
                     if rng.random() < 0.45:
-                        put(chars, cols, top_r - 1, c, rng.choice(["+", "."]), primary)
-                elif d < 16:
+                        put(chars, cols, top_r - 1, c, rng.choice(["+", "~", "."]), primary)
+                elif d < 20:
                     for dr in (-2, -1, 0, 1):
-                        if rng.random() < (0.85 if dr in (-1, 0) else 0.55):
-                            ch = rng.choice(["*", "+", "~", "o", "."])
-                            cls = primary if rng.random() < 0.65 else secondary
+                        if rng.random() < (0.88 if dr in (-1, 0) else 0.62):
+                            ch = rng.choice(["*", "+", "@", "#", "~", "o"])
+                            cls = primary if rng.random() < 0.68 else secondary
                             put(chars, cols, top_r + dr, c, ch, cls)
                 else:
-                    for dr in (-2, -1, 0, 1, 2):
-                        if rng.random() < 0.55:
-                            ch = rng.choice(["*", "+", ".", "'"])
-                            cls = secondary if (d + dr) % 3 == 0 else primary
+                    for dr in (-3, -2, -1, 0, 1, 2):
+                        if rng.random() < (0.72 if abs(dr) <= 1 else 0.42):
+                            ch = rng.choice(["*", "+", "o", ".", "'"])
+                            cls = "ww" if rng.random() < 0.18 else (secondary if (d + dr) % 3 == 0 else primary)
                             put(chars, cols, top_r + dr, c, ch, cls)
-            # Crisp burst tips at outer edge
+            # Crisp glowing tips at outer edge
             tip_c = start_c + side * (max_d - 1)
             for dr in (-1, 0, 1):
-                put(chars, cols, top_r + dr, tip_c + rng.choice([0, side]), rng.choice(["*", "+"]), "win_w")
+                put(chars, cols, top_r + dr, tip_c + rng.choice([0, side]), rng.choice(["*", "+"]), "ww")
 
     elif age == 3:
-        # Gravity-drooping glittering embers
-        max_d = 27 if intense else 24
-        for side, start_c in ((-1, left_eave), (1, right_eave)):
-            for _ in range(26 if intense else 20):
-                d = rng.randint(5, max_d)
-                dr = rng.choice([-1, 0, 1, 1, 2, 2])
-                ch = rng.choice([".", ",", "'", "*", "+"])
-                cls = primary if ch in ("*", "+") else dim
+        # Secondary crackle sub-bursts + sparks curving downward
+        max_d = 33 if intense else 29
+        for side, start_c in sides:
+            # 2 crisp crackle bursts in outer zone
+            for center_d, center_dr in ((max_d - 12, -1), (max_d - 5, 1)):
+                cc = start_c + side * center_d
+                cr = top_r + center_dr
+                put(chars, cols, cr, cc, "*", "ww")
+                put(chars, cols, cr, cc - 1, "+", secondary)
+                put(chars, cols, cr, cc + 1, "+", secondary)
+                put(chars, cols, cr - 1, cc, ".", primary)
+                put(chars, cols, cr + 1, cc, ":", primary)
+            # General sparkling plume beginning to droop
+            for _ in range(34 if intense else 24):
+                d = rng.randint(6, max_d)
+                dr = rng.choice([-2, -1, 0, 1, 1, 2])
+                ch = rng.choice(["*", "+", ":", ".", ",", "'"])
+                cls = primary if ch in ("*", "+") else (secondary if ch == ":" else dim)
                 put(chars, cols, top_r + dr, start_c + side * d, ch, cls)
 
     elif age == 4:
-        # Faint lingering stardust shifted further down
-        max_d = 28 if intense else 25
-        for side, start_c in ((-1, left_eave), (1, right_eave)):
-            for _ in range(11 if intense else 8):
+        # Weeping-willow drooping trails
+        max_d = 34 if intense else 30
+        for side, start_c in sides:
+            for _ in range(28 if intense else 18):
                 d = rng.randint(8, max_d)
-                dr = rng.choice([1, 2, 2, 3])
-                ch = rng.choice([".", "'", ","])
-                put(chars, cols, top_r + dr, start_c + side * d, ch, dim)
+                dr = rng.choice([0, 1, 1, 2, 2, 3])
+                ch = rng.choice(["|", ":", ".", "'", ","])
+                cls = primary if (ch == "|" and rng.random() < 0.4) else dim
+                put(chars, cols, top_r + dr, start_c + side * d, ch, cls)
+
+    elif age == 5:
+        # Delicate lingering stardust
+        max_d = 35 if intense else 31
+        for side, start_c in sides:
+            for _ in range(12 if intense else 8):
+                d = rng.randint(10, max_d)
+                dr = rng.choice([1, 2, 2, 3, 4])
+                put(chars, cols, top_r + dr, start_c + side * d, rng.choice([".", "'"]), dim)
+
+
+def draw_rocket_and_burst(
+    chars: list[list[str]],
+    cols: list[list[str]],
+    frame: int,
+    start_f: int,
+    burst_f: int,
+    col: int,
+    start_r: int,
+    burst_r: int,
+    primary: str,
+    secondary: str,
+    dim: str,
+    seed: int,
+    double_ring: bool = False,
+) -> None:
+    # Rising trail
+    if start_f <= frame < burst_f:
+        prog = (frame - start_f + 1) / (burst_f - start_f + 1)
+        head_r = round(start_r + (burst_r - start_r) * prog)
+        put(chars, cols, head_r, col, "^", "ww")
+        for tr in range(1, 4):
+            rr = head_r + tr
+            if rr <= start_r:
+                put(chars, cols, rr, col, "|" if tr == 1 else ":", primary if tr == 1 else dim)
+    # Expanding starburst / double-ring peony
+    elif burst_f <= frame <= burst_f + 6:
+        draw_starburst(chars, cols, burst_r, col, frame - burst_f, primary, secondary, dim, seed, double_ring)
 
 
 def draw_starburst(
@@ -342,64 +449,69 @@ def draw_starburst(
     secondary: str,
     dim: str,
     seed: int,
+    double_ring: bool = False,
 ) -> None:
-    if age < 0 or age > 5:
+    if age < 0 or age > 6:
         return
     rng = random.Random(seed)
-    # 12 radial directions adjusted slightly for terminal character aspect ratio (~2:1)
     rays = [
         (0, 1.0, "-"),
         (0, -1.0, "-"),
         (-1.0, 0, "|"),
         (1.0, 0, "|"),
-        (-0.7, 0.75, "/"),
-        (-0.7, -0.75, "\\"),
-        (0.7, 0.75, "\\"),
-        (0.7, -0.75, "/"),
-        (-0.4, 0.92, "*"),
-        (-0.4, -0.92, "*"),
-        (0.4, 0.92, "*"),
-        (0.4, -0.92, "*"),
+        (-0.7, 0.78, "/"),
+        (-0.7, -0.78, "\\"),
+        (0.7, 0.78, "\\"),
+        (0.7, -0.78, "/"),
+        (-0.38, 0.92, "*"),
+        (-0.38, -0.92, "*"),
+        (0.38, 0.92, "*"),
+        (0.38, -0.92, "*"),
     ]
     if age == 0:
-        put(chars, cols, center_r, center_c, "*", "win_w")
+        put(chars, cols, center_r, center_c, "@", "ww")
     elif age == 1:
-        put(chars, cols, center_r, center_c, "*", "win_w")
+        put(chars, cols, center_r, center_c, "*", "ww")
         for dr, dc, ch in rays[:8]:
-            r = center_r + round(dr * 1.3)
-            c = center_c + round(dc * 2.5)
-            put(chars, cols, r, c, ch, primary)
+            put(chars, cols, center_r + round(dr * 1.3), center_c + round(dc * 2.6), ch, primary)
     elif age == 2:
-        put(chars, cols, center_r, center_c, "+", secondary)
+        put(chars, cols, center_r, center_c, "+", "ww")
         for idx, (dr, dc, ch) in enumerate(rays):
-            for step in (1, 2):
-                r = center_r + round(dr * step * 1.5)
-                c = center_c + round(dc * step * 3.1)
-                if step == 1:
-                    put(chars, cols, r, c, ch if idx < 8 else ".", primary)
-                else:
-                    put(chars, cols, r, c, "*" if idx % 2 == 0 else "+", secondary if idx % 3 == 0 else primary)
+            r1 = center_r + round(dr * 1.6)
+            c1 = center_c + round(dc * 3.4)
+            put(chars, cols, r1, c1, ch if idx < 8 else ".", secondary if double_ring else primary)
+            r2 = center_r + round(dr * 3.0)
+            c2 = center_c + round(dc * 6.4)
+            put(chars, cols, r2, c2, "*" if idx % 2 == 0 else "+", primary)
     elif age == 3:
         for idx, (dr, dc, _) in enumerate(rays):
-            r = center_r + round(dr * 3.4) + 1
-            c = center_c + round(dc * 7.2)
-            put(chars, cols, r, c, rng.choice(["*", "+", "o"]), primary if idx % 2 == 0 else secondary)
-            r2 = center_r + round(dr * 2.4)
-            c2 = center_c + round(dc * 5.0)
-            put(chars, cols, r2, c2, ".", dim)
+            r_out = center_r + round(dr * 3.8) + 1
+            c_out = center_c + round(dc * 8.2)
+            put(chars, cols, r_out, c_out, rng.choice(["*", "+", "o"]), primary if idx % 2 == 0 else secondary)
+            if double_ring:
+                r_in = center_r + round(dr * 2.0) + 1
+                c_in = center_c + round(dc * 4.4)
+                put(chars, cols, r_in, c_in, "+" if idx % 2 == 0 else "*", "ww" if idx % 4 == 0 else secondary)
+            else:
+                put(chars, cols, center_r + round(dr * 2.5), center_c + round(dc * 5.2), ".", dim)
     elif age == 4:
         for dr, dc, _ in rays:
-            r = center_r + round(dr * 3.8) + 2
-            c = center_c + round(dc * 8.4)
-            put(chars, cols, r, c, rng.choice([".", "'", ","]), dim)
+            r = center_r + round(dr * 4.2) + 2
+            c = center_c + round(dc * 9.2)
+            put(chars, cols, r, c, rng.choice([":", ".", ",", "'"]), dim)
+            if double_ring:
+                r2 = center_r + round(dr * 2.6) + 2
+                c2 = center_c + round(dc * 5.6)
+                put(chars, cols, r2, c2, ".", primary)
     elif age == 5:
-        for _ in range(6):
-            r = center_r + rng.randint(1, 5)
-            c = center_c + rng.randint(-9, 9)
-            put(chars, cols, r, c, ".", dim)
+        for _ in range(10 if double_ring else 6):
+            put(chars, cols, center_r + rng.randint(1, 6), center_c + rng.randint(-10, 10), rng.choice([".", "'"]), dim)
+    elif age == 6:
+        for _ in range(4):
+            put(chars, cols, center_r + rng.randint(2, 6), center_c + rng.randint(-9, 9), ".", dim)
 
 
-def draw_spire_eruption(
+def draw_spire_fountain(
     chars: list[list[str]],
     cols: list[list[str]],
     age: int,
@@ -408,182 +520,277 @@ def draw_spire_eruption(
     if age < 0 or age > 7:
         return
     rng = random.Random(seed)
+    # Keep fountain in rows 4..9 so it sits right below the banner (rows 1..3)
     if age == 0:
-        put(chars, cols, 5, CX, "|", "win_w")
-        put(chars, cols, 4, CX, "*", "win_w")
-        put(chars, cols, 5, CX - 1, "\\", "gold")
-        put(chars, cols, 5, CX + 1, "/", "gold")
+        put(chars, cols, 8, CX, "|", "ww")
+        put(chars, cols, 7, CX, "*", "ww")
+        put(chars, cols, 8, CX - 1, "\\", "g")
+        put(chars, cols, 8, CX + 1, "/", "g")
     elif age in (1, 2, 3):
-        top = 2 if age >= 2 else 3
-        for r in range(top, 6):
-            put(chars, cols, r, CX, "|" if r > top else "*", "win_w")
-            spread = (6 - r) * (2 if age >= 2 else 1)
+        top = 4 if age >= 2 else 5
+        for r in range(top, 9):
+            put(chars, cols, r, CX, "|" if r > top else "*", "ww")
+            spread = (9 - r) * (2 if age >= 2 else 1) + (2 if age == 3 else 0)
             for s in (-1, 1):
                 for d in range(1, spread + 1):
-                    if d == spread or rng.random() < 0.6:
-                        ch = "/" if (s == 1 and r > top) else ("\\" if (s == -1 and r > top) else "*")
-                        cls = "gold" if rng.random() < 0.7 else "win_w"
+                    if d == spread or rng.random() < 0.62:
+                        if r == top:
+                            ch = "*" if d % 2 == 0 else "~"
+                        else:
+                            ch = "/" if s == 1 else "\\"
+                            if d > spread - 2:
+                                ch = "*"
+                        cls = "ww" if (r == top and d <= 2) else ("g" if rng.random() < 0.68 else "o")
                         put(chars, cols, r, CX + s * d, ch, cls)
     else:
-        count = max(4, 16 - age * 2)
+        count = max(6, 22 - age * 2)
         for _ in range(count):
-            r = rng.randint(2, 6) + (age - 3)
-            c = CX + rng.randint(-10, 10)
-            ch = rng.choice(["*", "+", ".", "'"])
-            cls = "gold" if age < 6 and ch in ("*", "+") else "gold_d"
+            r = rng.randint(4, 8) + min(3, age - 3)
+            c = CX + rng.randint(-13, 13)
+            ch = rng.choice(["*", "+", ":", ".", "'"])
+            cls = "g" if (age < 6 and ch in ("*", "+")) else "gd"
             put(chars, cols, r, c, ch, cls)
 
 
-def draw_ember_rain(
+def draw_willow_rain(
     chars: list[list[str]],
     cols: list[list[str]],
     frame: int,
     drops: list[tuple[int, int, str, str]],
 ) -> None:
-    # frames 31..39: rain downward and gradually fade out
-    t = frame - 31
+    t = frame - 42
     if t < 0:
         return
-    active_ratio = max(0.0, 1.0 - max(0, t - 2) / 7.0)
-    visible_count = int(len(drops) * active_ratio)
-    for idx in range(visible_count):
+    ratio = max(0.0, 1.0 - max(0, t - 1) / 6.5)
+    visible = int(len(drops) * ratio)
+    for idx in range(visible):
         base_r, c, ch, cls = drops[idx]
         r = base_r + t
-        if 3 <= r < 29:
-            # Skip overwriting the solid center of the tower
-            if 6 <= r <= 29 and (CX - 5 <= c <= CX + 5):
+        if 4 <= r < 35:
+            # Don't overwrite solid center of Taipei 101
+            if 10 <= r <= 34 and (CX - 6 <= c <= CX + 6):
                 continue
-            final_cls = cls if t <= 3 else (
-                "gold_d" if cls in ("gold", "win_w", "org") else "cyan_d" if cls == "cyan" else "crim_d"
-            )
-            final_ch = ch if t <= 4 else rng_dim_char(ch, idx)
-            put(chars, cols, r, c, final_ch, final_cls)
+            if t <= 2:
+                out_ch, out_cls = ch, cls
+            elif t <= 4:
+                out_ch = ":" if ch == "|" else ch
+                out_cls = "gd" if cls in ("g", "ww", "o") else ("cd" if cls == "c" else "rd")
+            else:
+                out_ch = "." if idx % 2 == 0 else "'"
+                out_cls = "gd" if cls in ("g", "ww", "o") else "sd"
+            put(chars, cols, r, c, out_ch, out_cls)
 
 
-def rng_dim_char(ch: str, idx: int) -> str:
-    if ch in ("*", "+"):
-        return "." if idx % 2 == 0 else "'"
-    return "."
+def build_footer(chars: list[list[str]], cols: list[list[str]], frame: int) -> None:
+    # Fill 10-slot progress bar
+    if frame <= 7:
+        filled = 1 + frame // 4
+        phase = "COUNTDOWN...        "
+    elif frame <= 23:
+        layer = (frame - 8) // 2 + 1
+        filled = 2 + (layer * 4) // 8
+        phase = f"LAYER-BY-LAYER {layer}/8  "
+    elif frame <= 31:
+        filled = 7 + (frame - 24) // 6
+        phase = "SPIRE & SPIRAL SHOW "
+    elif frame <= 41:
+        filled = 10
+        phase = "GRAND FINALE 2027!! "
+    else:
+        filled = 10
+        phase = "HAPPY NEW YEAR 2027 "
+
+    bar_char = "=" if frame >= 42 else "#"
+    bar = bar_char * filled + "-" * (10 - filled)
+    left = "  TAIPEI 101 NYE "
+    yr = "2027"
+    mid = f" | [{bar}] "
+    right = " | @DreamOver9183"
+    line = left + yr + mid + phase + right
+
+    put_raw(chars, cols, 37, 0, line, "f")
+    put_raw(chars, cols, 37, len(left), yr, "fa")
+    # Highlight progress bar fill
+    bar_start = len(left) + len(yr) + 4
+    put_raw(chars, cols, 37, bar_start, bar_char * filled, "c" if frame < 32 else "fa")
 
 
 def build_frame(
     frame: int,
     stars: list[tuple[int, int, int, str]],
-    rain_drops: list[tuple[int, int, str, str]],
+    drops: list[tuple[int, int, str, str]],
 ) -> tuple[list[list[str]], list[list[str]]]:
     chars, cols = new_grid()
 
-    # 1. Background sky stars & distant Xinyi skyline
+    # 1. Backdrop sky elements (moon, stars, Xinyi skyline)
+    draw_moon(chars, cols)
     draw_stars(chars, cols, frame, stars)
-    draw_skyline(chars, cols)
+    draw_skyline(chars, cols, frame)
 
-    # 2. Compute active firework states & tower lighting
-    firing_ages: dict[int, int] = {}
+    # 2. Compute tower illumination states
+    firing_left: dict[int, int] = {}
+    firing_right: dict[int, int] = {}
     spine_pulse_row: int | None = None
     spire_lit = False
 
-    # Act 1: Power-up pulse rising up tower spine (frames 0..5)
-    if 0 <= frame <= 5:
-        spine_pulse_row = 28 - frame * 4
+    # Act 1: Rising LED energy pulse
+    if 0 <= frame <= 7:
+        spine_pulse_row = 34 - frame * 3
 
-    # Act 2: Layer-by-layer launch bottom (Seg 1) -> top (Seg 8)
+    # Act 2: Bottom-to-top layer-by-layer (f8..f22)
     for s in range(1, 9):
-        launch_f = 6 + (s - 1) * 2
+        launch_f = 8 + (s - 1) * 2
         age = frame - launch_f
+        if 0 <= age <= 5:
+            firing_left[s] = age
+            firing_right[s] = age
+
+    # Act 3: Criss-cross spiral wave descending (f24..f31)
+    spiral_events: list[tuple[int, int, int]] = []  # (launch_f, seg, side)
+    for i in range(8):
+        seg = 8 - i
+        side = -1 if i % 2 == 0 else 1
+        lf = 24 + i
+        spiral_events.append((lf, seg, side))
+        age = frame - lf
         if 0 <= age <= 4:
-            firing_ages[s] = age
+            if side == -1:
+                firing_left[seg] = min(firing_left.get(seg, 9), age)
+            else:
+                firing_right[seg] = min(firing_right.get(seg, 9), age)
 
-    # Act 4: Grand finale simultaneous all-layers burst (frames 29..30 ripple)
-    finale_ages: dict[int, int] = {}
-    if 29 <= frame <= 35:
+    # Act 4: Two-wave Grand Finale
+    wave1_ages: dict[int, int] = {}
+    wave2_ages: dict[int, int] = {}
+    if 32 <= frame <= 39:
         for s in range(1, 9):
-            ripple = 0 if s % 2 == 1 else 1
-            f_age = frame - (29 + ripple)
-            if 0 <= f_age <= 4:
-                finale_ages[s] = f_age
-                if f_age in (0, 1):
-                    firing_ages[s] = f_age
+            a1 = frame - (32 + (0 if s % 2 == 1 else 1))
+            if 0 <= a1 <= 5:
+                wave1_ages[s] = a1
+                if a1 in (0, 1):
+                    firing_left[s] = a1
+                    firing_right[s] = a1
+    if 36 <= frame <= 43:
+        for s in range(1, 9):
+            a2 = frame - (36 + (0 if s in (1, 2, 7, 8) else 1))
+            if 0 <= a2 <= 5:
+                wave2_ages[s] = a2
+                if a2 in (0, 1):
+                    firing_left[s] = a2
+                    firing_right[s] = a2
 
-    if frame in (22, 23, 24, 29, 30):
+    if frame in (24, 25, 26, 32, 33, 36, 37):
         spire_lit = True
 
     # 3. Draw Taipei 101 tower
-    draw_tower(chars, cols, firing_ages, spine_pulse_row, spire_lit)
+    draw_tower(chars, cols, frame, firing_left, firing_right, spine_pulse_row, spire_lit)
 
-    # 4. Act 1 countdown badge
-    if frame in (0, 1):
-        put_centered(chars, cols, 3, "[ 3 ]", "win_g")
-    elif frame in (2, 3):
-        put_centered(chars, cols, 3, "[ 2 ]", "win_g")
-    elif frame in (4, 5):
-        put_centered(chars, cols, 3, "[ 1 ]", "win_w")
+    # 4. Act 1 — Big 3-row ASCII Countdown + welcome rockets
+    if frame <= 7:
+        digit = 3 if frame <= 1 else (2 if frame <= 3 else (1 if frame <= 5 else 0))
+        d_cls = "ww" if frame in (6, 7) else "wg"
+        for i, row_txt in enumerate(COUNTDOWN_ART[digit]):
+            put_centered(chars, cols, 4 + i, row_txt, d_cls)
+        if frame in (6, 7):
+            put_centered(chars, cols, 3, "*   .   *   .   *", "g")
+            put_centered(chars, cols, 7, "*   .   *   .   *", "o")
 
-    # 5. Act 2 layer-by-layer fireworks
-    for s in range(1, 9):
-        launch_f = 6 + (s - 1) * 2
+    # Welcome launch rockets from left/right skyline
+    draw_rocket_and_burst(chars, cols, frame, 4, 7, 16, 25, 11, "g", "ww", "gd", seed=101)
+    draw_rocket_and_burst(chars, cols, frame, 4, 7, 80, 24, 11, "c", "ww", "cd", seed=102)
+
+    # 5. Act 2 — Signature Bottom-to-Top Layer-by-Layer Parabolic Fireworks
+    for s in range(8, 0, -1):
+        launch_f = 8 + (s - 1) * 2
         age = frame - launch_f
-        if 0 <= age <= 4:
+        if 0 <= age <= 5:
             draw_segment_firework(chars, cols, s, age, seed=1000 + s * 97 + age * 13)
 
-    # 6. Act 3 spire eruption & aerial starbursts
-    if 22 <= frame <= 29:
-        draw_spire_eruption(chars, cols, frame - 22, seed=2200 + frame * 31)
-    if 23 <= frame <= 28:
-        draw_starburst(chars, cols, 5, 17, frame - 23, "cyan", "win_w", "cyan_d", seed=3001)
-        draw_starburst(chars, cols, 5, 67, frame - 23, "crim", "gold", "crim_d", seed=3002)
-    if 25 <= frame <= 30:
-        draw_starburst(chars, cols, 9, 10, frame - 25, "gold", "win_w", "gold_d", seed=3003)
-        draw_starburst(chars, cols, 9, 74, frame - 25, "mag", "cyan", "mag_d", seed=3004)
+    # High-altitude rockets during Act 2
+    draw_rocket_and_burst(chars, cols, frame, 12, 15, 15, 25, 7, "m", "ww", "md", seed=201, double_ring=True)
+    draw_rocket_and_burst(chars, cols, frame, 16, 19, 81, 24, 7, "e", "g", "ed", seed=202, double_ring=True)
 
-    # 7. Act 4 grand finale bursts & ember rain
-    if 29 <= frame <= 35:
-        for s in range(1, 9):
-            f_age = finale_ages.get(s)
-            if f_age is not None:
-                draw_segment_firework(chars, cols, s, f_age, seed=4000 + s * 53 + f_age * 17, intense=True)
-        draw_spire_eruption(chars, cols, frame - 29, seed=4500 + frame * 19)
-        draw_starburst(chars, cols, 5, 14, frame - 29, "gold", "win_w", "gold_d", seed=5001)
-        draw_starburst(chars, cols, 5, 70, frame - 29, "gold", "win_w", "gold_d", seed=5002)
-        draw_starburst(chars, cols, 8, 26, frame - 30, "emr", "gold", "emr_d", seed=5003)
-        draw_starburst(chars, cols, 8, 58, frame - 30, "org", "win_w", "org_d", seed=5004)
+    # 6. Act 3 — Spire Palm Fountain, Criss-Cross Spiral Wave & Double-Ring Peonies
+    if 24 <= frame <= 31:
+        draw_spire_fountain(chars, cols, frame - 24, seed=2400 + frame * 31)
+    for lf, seg, side in spiral_events:
+        age = frame - lf
+        if 0 <= age <= 4:
+            draw_segment_firework(
+                chars, cols, seg, age, seed=3000 + seg * 71 + age * 19, side_filter=side
+            )
 
-    if 31 <= frame <= 38:
-        draw_ember_rain(chars, cols, frame, rain_drops)
+    draw_starburst(chars, cols, 5, 19, frame - 24, "c", "ww", "cd", seed=3101, double_ring=True)
+    draw_starburst(chars, cols, 5, 77, frame - 24, "r", "g", "rd", seed=3102, double_ring=True)
+    draw_starburst(chars, cols, 9, 10, frame - 26, "g", "ww", "gd", seed=3103)
+    draw_starburst(chars, cols, 9, 86, frame - 26, "p", "c", "pd", seed=3104)
 
-    # 8. Celebration banner (Act 3 & Act 4, fades in frame 37-38)
-    if 23 <= frame <= 36:
-        b_cls = "win_w" if frame % 2 == 0 else "win_g"
-        sub_cls = "cyan" if frame % 2 == 0 else "gold"
-        banner = "*  HAPPY NEW YEAR 2027  *"
-        sub = "~ ~ ~  TAIPEI 101  ~ ~ ~"
-        put_centered(chars, cols, 1, banner, b_cls)
-        put_centered(chars, cols, 2, sub, sub_cls)
-    elif frame == 37:
-        put_centered(chars, cols, 1, ".  HAPPY NEW YEAR 2027  .", "gold_d")
-        put_centered(chars, cols, 2, "- - -  TAIPEI 101  - - -", "cyan_d")
+    # 7. Act 4 — GRAND FINALE Two-Wave All-Layers Cascade
+    for s in range(8, 0, -1):
+        a1 = wave1_ages.get(s)
+        if a1 is not None:
+            draw_segment_firework(chars, cols, s, a1, seed=4000 + s * 53 + a1 * 17, intense=True)
+        a2 = wave2_ages.get(s)
+        if a2 is not None:
+            draw_segment_firework(
+                chars, cols, s, a2, seed=5000 + s * 61 + a2 * 23, color_override=("g", "ww", "gd"), intense=True
+            )
 
-    # 9. Horizon line (row 30) with subtle colored reflection during fireworks
-    has_fireworks = 6 <= frame <= 35
-    for c in range(W):
-        if has_fireworks and (frame + c) % 7 == 0:
-            refl_cls = "gold_d" if (c % 2 == 0) else "cyan_d"
-            put_raw(chars, cols, 30, c, "=", refl_cls)
+    if 32 <= frame <= 39:
+        draw_spire_fountain(chars, cols, frame - 32, seed=4500 + frame * 17)
+        draw_starburst(chars, cols, 5, 16, frame - 32, "g", "ww", "gd", seed=4601, double_ring=True)
+        draw_starburst(chars, cols, 5, 80, frame - 32, "m", "ww", "md", seed=4602, double_ring=True)
+        draw_starburst(chars, cols, 9, 27, frame - 33, "e", "g", "ed", seed=4603)
+        draw_starburst(chars, cols, 9, 69, frame - 33, "o", "ww", "od", seed=4604)
+
+    if 36 <= frame <= 43:
+        draw_spire_fountain(chars, cols, frame - 36, seed=5500 + frame * 29)
+        draw_starburst(chars, cols, 6, 13, frame - 36, "g", "ww", "gd", seed=5601, double_ring=True)
+        draw_starburst(chars, cols, 6, 83, frame - 36, "g", "ww", "gd", seed=5602, double_ring=True)
+
+    # 8. Act 5 — Golden Weeping-Willow Rain
+    if 42 <= frame <= 49:
+        draw_willow_rain(chars, cols, frame, drops)
+
+    # 9. Framed Glowing Banner (Acts 3, 4, early Act 5)
+    if 24 <= frame <= 46:
+        top_txt = ". * .  ===========================  . * ."
+        mid_txt = " * *   *  HAPPY NEW YEAR  2 0 2 7  *   * "
+        bot_txt = ". * .  ====   TAIPEI  1 0 1   ====  . * ."
+        if frame % 2 == 0:
+            b1, b2, b3 = "g", "ww", "c"
         else:
-            put_raw(chars, cols, 30, c, "-", "grd")
+            b1, b2, b3 = "c", "wg", "g"
+        put_centered(chars, cols, 1, top_txt, b1)
+        put_centered(chars, cols, 2, mid_txt, b2)
+        put_centered(chars, cols, 3, bot_txt, b3)
+    elif frame == 47:
+        put_centered(chars, cols, 1, ". . .  ---------------------------  . . .", "gd")
+        put_centered(chars, cols, 2, "  .    *  HAPPY NEW YEAR  2 0 2 7  *    .", "gd")
+        put_centered(chars, cols, 3, ". . .  ----   TAIPEI  1 0 1   ----  . . .", "cd")
 
-    # 10. Footer status bar (row 31)
-    footer = "  TAIPEI 101  |  2027 NEW YEAR FIREWORKS  |  @DreamOver9183"
-    put_raw(chars, cols, 31, 0, footer, "ftr")
-    # Highlight "2027" in footer
-    idx_2027 = footer.find("2027")
-    if idx_2027 >= 0:
-        put_raw(chars, cols, 31, idx_2027, "2027", "ftr_a")
+    # 10. Horizon line (row 35) & dynamic waterfront reflection band (row 36)
+    active_colors = ["gd", "cd", "rd", "md", "ed", "od"]
+    is_show = 7 <= frame <= 44
+    for c in range(W):
+        put_raw(chars, cols, 35, c, "=" if (is_show and (frame + c) % 5 == 0) else "-", "h")
+        if is_show and (frame * 3 + c) % 4 != 0:
+            # Mirror glow stronger near tower and firework zones
+            refl_cls = active_colors[(c // 8 + frame) % len(active_colors)]
+            if 36 <= frame <= 42:
+                refl_cls = "g" if (c + frame) % 3 == 0 else "gd"
+            rch = "~" if (c + frame) % 2 == 0 else ("=" if c % 5 == 0 else ".")
+            put_raw(chars, cols, 36, c, rch, refl_cls)
+        elif (c + frame) % 6 == 0:
+            put_raw(chars, cols, 36, c, ".", "sd")
+
+    # 11. Live Animated Telemetry Footer (row 37)
+    build_footer(chars, cols, frame)
 
     return chars, cols
 
 
 def render_row_svg(r: int, row_chars: list[str], row_cols: list[str]) -> str:
-    # Trim trailing whitespace
     end = len(row_chars)
     while end > 0 and row_chars[end - 1] == " ":
         end -= 1
@@ -595,19 +802,29 @@ def render_row_svg(r: int, row_chars: list[str], row_cols: list[str]) -> str:
     i = 0
     while i < end:
         cls = row_cols[i]
-        # Treat blank spaces as inheriting the active run when convenient to reduce tspans
+        # Skip wrapping pure leading whitespace
+        if row_chars[i] == " " and cls == "":
+            j = i + 1
+            while j < end and row_chars[j] == " " and row_cols[j] == "":
+                j += 1
+            parts.append(" " * (j - i))
+            i = j
+            continue
+
         j = i + 1
-        while j < end and (row_cols[j] == cls or (row_chars[j] == " " and cls != "")):
-            # Stop inheriting if next non-space has a different class
-            if row_chars[j] == " ":
+        while j < end:
+            if row_cols[j] == cls:
+                j += 1
+            elif row_chars[j] == " ":
                 k = j
                 while k < end and row_chars[k] == " ":
                     k += 1
                 if k < end and row_cols[k] == cls:
                     j = k
-                    continue
+                else:
+                    break
+            else:
                 break
-            j += 1
         seg_text = html.escape("".join(row_chars[i:j]), quote=False)
         if cls:
             parts.append(f'<tspan class="{cls}">{seg_text}</tspan>')
@@ -619,26 +836,27 @@ def render_row_svg(r: int, row_chars: list[str], row_cols: list[str]) -> str:
 
 
 def generate_all_frames() -> list[tuple[list[list[str]], list[list[str]]]]:
-    star_rng = random.Random(2027)
+    star_rng = random.Random(202701)
     stars: list[tuple[int, int, int, str]] = []
-    while len(stars) < 42:
-        r = star_rng.randint(0, 22)
+    while len(stars) < 55:
+        r = star_rng.randint(0, 24)
         c = star_rng.randint(1, W - 2)
-        # Keep tower corridor free of stars
-        if r >= 5 and CX - 9 <= c <= CX + 9:
+        if r >= 8 and CX - 10 <= c <= CX + 10:
             continue
-        stars.append((r, c, star_rng.randint(0, 9), star_rng.choice([".", ".", "+", "*"])))
+        if 1 <= r <= 5 and 4 <= c <= 10:  # Keep moon area clear
+            continue
+        stars.append((r, c, star_rng.randint(0, 11), star_rng.choice([".", ".", "+", "*"])))
 
-    rain_rng = random.Random(1012027)
-    rain_drops: list[tuple[int, int, str, str]] = []
-    for _ in range(90):
-        base_r = rain_rng.randint(2, 18)
-        c = rain_rng.randint(2, W - 3)
-        ch = rain_rng.choice([".", ".", "'", ",", "*", "+"])
-        cls = rain_rng.choice(["gold", "gold", "org", "cyan", "crim", "win_w"])
-        rain_drops.append((base_r, c, ch, cls))
+    drop_rng = random.Random(101202701)
+    drops: list[tuple[int, int, str, str]] = []
+    for _ in range(135):
+        base_r = drop_rng.randint(3, 22)
+        c = drop_rng.randint(2, W - 3)
+        ch = drop_rng.choice(["|", ":", ".", ".", "'", ",", "*"])
+        cls = drop_rng.choice(["g", "g", "g", "o", "c", "r", "ww"])
+        drops.append((base_r, c, ch, cls))
 
-    return [build_frame(f, stars, rain_drops) for f in range(NUM_FRAMES)]
+    return [build_frame(f, stars, drops) for f in range(NUM_FRAMES)]
 
 
 def build_svg(frames: list[tuple[list[list[str]], list[list[str]]]]) -> str:
@@ -646,22 +864,28 @@ def build_svg(frames: list[tuple[list[list[str]], list[list[str]]]]) -> str:
     delay_css = "\n".join(
         f"    .f{f} {{ animation-delay: {f * FRAME_DUR:.2f}s; }}" for f in range(NUM_FRAMES)
     )
-    pct = 100.0 / NUM_FRAMES  # 2.5%
+    pct = 100.0 / NUM_FRAMES  # 2.0%
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SVG_W} {SVG_H}" width="{SVG_W}" height="{SVG_H}" role="img" aria-label="Taipei 101 New Year 2027 Fireworks ASCII Animation">',
         "  <defs>",
-        '    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">',
-        '      <stop offset="0%" stop-color="#070b14" />',
-        '      <stop offset="65%" stop-color="#0b1324" />',
-        '      <stop offset="100%" stop-color="#10192d" />',
+        '    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">',
+        '      <stop offset="0%" stop-color="#050812" />',
+        '      <stop offset="60%" stop-color="#0a1226" />',
+        '      <stop offset="100%" stop-color="#121e38" />',
         "    </linearGradient>",
+        '    <radialGradient id="glow" cx="50%" cy="62%" r="48%">',
+        '      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16" />',
+        '      <stop offset="45%" stop-color="#3b82f6" stop-opacity="0.09" />',
+        '      <stop offset="100%" stop-color="#050812" stop-opacity="0" />',
+        "    </radialGradient>",
         "  </defs>",
         "  <style>",
-        "    .card-border { fill: url(#nightSky); stroke: #30363d; stroke-width: 1.5; }",
-        "    .titlebar { fill: #161b22; }",
-        "    .divider { stroke: #30363d; stroke-width: 1; }",
-        "    .title-text {",
+        "    .bg { fill: url(#sky); stroke: #30363d; stroke-width: 1.5; }",
+        "    .gl { fill: url(#glow); }",
+        "    .tb { fill: #161b22; }",
+        "    .dv { stroke: #30363d; stroke-width: 1; }",
+        "    .tt {",
         "      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;",
         "      font-size: 12px;",
         "      fill: #8b949e;",
@@ -673,30 +897,31 @@ def build_svg(frames: list[tuple[list[list[str]], list[list[str]]]]) -> str:
         "      white-space: pre;",
         "    }",
         cls_css,
-        "    .frame {",
+        "    .fr {",
         "      opacity: 0;",
-        f"      animation: play {TOTAL_DUR:.1f}s steps(1, end) infinite;",
+        f"      animation: p {TOTAL_DUR:.1f}s steps(1, end) infinite;",
         "    }",
         delay_css,
-        "    @keyframes play {",
+        "    @keyframes p {",
         "      0% { opacity: 1; }",
-        f"      {pct:.2f}% {{ opacity: 0; }}",
+        f"      {pct:.1f}% {{ opacity: 0; }}",
         "      100% { opacity: 0; }",
         "    }",
         "  </style>",
         "",
-        f'  <rect class="card-border" x="1" y="1" width="{SVG_W - 2}" height="{SVG_H - 2}" rx="12" />',
-        f'  <path class="titlebar" d="M 13 1.75 H {SVG_W - 13} A 11.25 11.25 0 0 1 {SVG_W - 1.75} 13 V 32 H 1.75 V 13 A 11.25 11.25 0 0 1 13 1.75 Z" />',
-        f'  <line class="divider" x1="1" y1="32" x2="{SVG_W - 1}" y2="32" />',
+        f'  <rect class="bg" x="1" y="1" width="{SVG_W - 2}" height="{SVG_H - 2}" rx="12" />',
+        f'  <rect class="gl" x="2" y="33" width="{SVG_W - 4}" height="{SVG_H - 35}" rx="11" />',
+        f'  <path class="tb" d="M 13 1.75 H {SVG_W - 13} A 11.25 11.25 0 0 1 {SVG_W - 1.75} 13 V 32 H 1.75 V 13 A 11.25 11.25 0 0 1 13 1.75 Z" />',
+        f'  <line class="dv" x1="1" y1="32" x2="{SVG_W - 1}" y2="32" />',
         '  <circle cx="20" cy="16" r="5" fill="#ff5f56" />',
         '  <circle cx="36" cy="16" r="5" fill="#ffbd2e" />',
         '  <circle cx="52" cy="16" r="5" fill="#27c93f" />',
-        f'  <text class="title-text" x="{SVG_W // 2}" y="20">taipei101@newyear2027 - ~/fireworks.sh</text>',
+        f'  <text class="tt" x="{SVG_W // 2}" y="20">taipei101@newyear2027 - ~/fireworks-show.sh</text>',
         "",
     ]
 
     for f_idx, (chars, cols) in enumerate(frames):
-        lines.append(f'  <g class="frame f{f_idx}">')
+        lines.append(f'  <g class="fr f{f_idx}">')
         for r in range(H):
             row_svg = render_row_svg(r, chars[r], cols[r])
             if row_svg:
