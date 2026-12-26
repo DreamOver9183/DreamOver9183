@@ -74,7 +74,7 @@
   <circle cx="22" cy="19" r="5.5" fill="#ff5f56" />
   <circle cx="40" cy="19" r="5.5" fill="#ffbd2e" />
   <circle cx="58" cy="19" r="5.5" fill="#27c93f" />
-  <text class="title-text" x="340" y="23">dreamover9183@github — ~/profile</text>
+  <text class="title-text" x="340" y="23">dreamover9183@github - ~/profile</text>
 
   <!-- Vertical Divider -->
   <line class="divider" x1="278" y1="54" x2="278" y2="206" />
@@ -139,5 +139,5 @@
   </g>
 
   <text class="prompt" x="304" y="182" xml:space="preserve">$ echo "Hello, GitHub!"</text>
-  <text class="output" x="304" y="204" xml:space="preserve">&gt; Hello, GitHub! <tspan class="cursor">█</tspan></text>
+  <text class="output" x="304" y="204" xml:space="preserve">&gt; Hello, GitHub! <tspan class="cursor">&#x2588;</tspan></text>
 </svg>
