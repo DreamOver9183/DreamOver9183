@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" width="680" height="230" role="img" aria-label="DreamOver9183 ASCII Animation">
+  <style>
+    .window-bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
+    .titlebar { fill: #161b22; }
+    .divider { stroke: #30363d; stroke-width: 1; }
+    .title-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      fill: #8b949e;
+      text-anchor: middle;
+    }
+    .ascii {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      fill: #79c0ff;
+      white-space: pre;
+    }
+    .steam {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      fill: #d2a8ff;
+      white-space: pre;
+    }
+    .prompt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      fill: #7ee787;
+      white-space: pre;
+    }
+    .output {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      fill: #e6edf3;
+      white-space: pre;
+    }
+    .accent {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      fill: #ffa657;
+      white-space: pre;
+    }
+    .frame {
+      opacity: 0;
+      animation: cycle4 1.6s steps(1, end) infinite;
+    }
+    .f1 { animation-delay: 0s; }
+    .f2 { animation-delay: 0.4s; }
+    .f3 { animation-delay: 0.8s; }
+    .f4 { animation-delay: 1.2s; }
+
+    .cursor {
+      fill: #7ee787;
+      animation: blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes cycle4 {
+      0%   { opacity: 1; }
+      25%  { opacity: 0; }
+      100% { opacity: 0; }
+    }
+    @keyframes blink {
+      0%   { opacity: 1; }
+      50%  { opacity: 0; }
+      100% { opacity: 1; }
+    }
+  </style>
+
+  <!-- Terminal Window Frame -->
+  <rect class="window-bg" x="1" y="1" width="678" height="228" rx="12" />
+  <path class="titlebar" d="M 13 1.75 H 667 A 11.25 11.25 0 0 1 678.25 13 V 36 H 1.75 V 13 A 11.25 11.25 0 0 1 13 1.75 Z" />
+  <line class="divider" x1="1" y1="36" x2="679" y2="36" />
+
+  <!-- Window Controls -->
+  <circle cx="22" cy="19" r="5.5" fill="#ff5f56" />
+  <circle cx="40" cy="19" r="5.5" fill="#ffbd2e" />
+  <circle cx="58" cy="19" r="5.5" fill="#27c93f" />
+  <text class="title-text" x="340" y="23">dreamover9183@github — ~/profile</text>
+
+  <!-- Vertical Divider -->
+  <line class="divider" x1="278" y1="54" x2="278" y2="206" />
+
+  <!-- Left Side: 4-Frame ASCII Cat & Coffee Animation -->
+  <g class="frame f1">
+    <text class="steam" x="24" y="72" xml:space="preserve">  .   *             ( (  </text>
+    <text class="ascii" x="24" y="92" xml:space="preserve">        /\_/\        ) ) </text>
+    <text class="ascii" x="24" y="112" xml:space="preserve">       ( o.o )    .-----.</text>
+    <text class="ascii" x="24" y="132" xml:space="preserve">       (&gt; ^ &lt;)    |     |]</text>
+    <text class="ascii" x="24" y="152" xml:space="preserve">    __/       \__ '-----'</text>
+    <text class="ascii" x="24" y="172" xml:space="preserve">   |  [=======]  |       </text>
+    <text class="ascii" x="24" y="192" xml:space="preserve">   '-------------'       </text>
+  </g>
+
+  <g class="frame f2">
+    <text class="steam" x="24" y="72" xml:space="preserve">      .   *          ) ) </text>
+    <text class="ascii" x="24" y="92" xml:space="preserve">        /\_/\       ( (  </text>
+    <text class="ascii" x="24" y="112" xml:space="preserve">       ( o.o )    .-----.</text>
+    <text class="ascii" x="24" y="132" xml:space="preserve">       (&lt; ^ &gt;)    |     |]</text>
+    <text class="ascii" x="24" y="152" xml:space="preserve">    __/       \__ '-----'</text>
+    <text class="ascii" x="24" y="172" xml:space="preserve">   |  [=======]  |       </text>
+    <text class="ascii" x="24" y="192" xml:space="preserve">   '-------------'       </text>
+  </g>
+
+  <g class="frame f3">
+    <text class="steam" x="24" y="72" xml:space="preserve">  *       .         ( (  </text>
+    <text class="ascii" x="24" y="92" xml:space="preserve">        /\_/\        ) ) </text>
+    <text class="ascii" x="24" y="112" xml:space="preserve">       ( -.- )    .-----.</text>
+    <text class="ascii" x="24" y="132" xml:space="preserve">       (&gt; ^ &lt;)    |     |]</text>
+    <text class="ascii" x="24" y="152" xml:space="preserve">    __/       \__ '-----'</text>
+    <text class="ascii" x="24" y="172" xml:space="preserve">   |  [=======]  |       </text>
+    <text class="ascii" x="24" y="192" xml:space="preserve">   '-------------'       </text>
+  </g>
+
+  <g class="frame f4">
+    <text class="steam" x="24" y="72" xml:space="preserve">      *   .          ) ) </text>
+    <text class="ascii" x="24" y="92" xml:space="preserve">        /\_/\       ( (  </text>
+    <text class="ascii" x="24" y="112" xml:space="preserve">       ( o.o )    .-----.</text>
+    <text class="ascii" x="24" y="132" xml:space="preserve">       (&lt; ^ &gt;)    |     |]</text>
+    <text class="ascii" x="24" y="152" xml:space="preserve">    __/       \__ '-----'</text>
+    <text class="ascii" x="24" y="172" xml:space="preserve">   |  [=======]  |       </text>
+    <text class="ascii" x="24" y="192" xml:space="preserve">   '-------------'       </text>
+  </g>
+
+  <!-- Right Side: Terminal Info & Animated Status -->
+  <text class="prompt" x="304" y="74" xml:space="preserve">$ whoami</text>
+  <text class="output" x="304" y="96" xml:space="preserve">&gt; DreamOver9183 (CCY)</text>
+
+  <text class="prompt" x="304" y="128" xml:space="preserve">$ status</text>
+  <g class="frame f1">
+    <text class="accent" x="304" y="150" xml:space="preserve">&gt; [====------] coding.  </text>
+  </g>
+  <g class="frame f2">
+    <text class="accent" x="304" y="150" xml:space="preserve">&gt; [======----] coding.. </text>
+  </g>
+  <g class="frame f3">
+    <text class="accent" x="304" y="150" xml:space="preserve">&gt; [========--] coding...</text>
+  </g>
+  <g class="frame f4">
+    <text class="accent" x="304" y="150" xml:space="preserve">&gt; [==========] ready!   </text>
+  </g>
+
+  <text class="prompt" x="304" y="182" xml:space="preserve">$ echo "Hello, GitHub!"</text>
+  <text class="output" x="304" y="204" xml:space="preserve">&gt; Hello, GitHub! <tspan class="cursor">█</tspan></text>
+</svg>
